@@ -4,6 +4,13 @@ All notable changes to this plugin are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0](https://github.com/strata-space/strata-claude-plugin/compare/strata--v1.2.3...strata--v1.3.0) (2026-11-28)
+
+
+### Added
+
+* plan skills strata-plan, strata-plan-work and strata-plan-lead ([#77](https://github.com/strata-space/strata-claude-plugin/issues/77)) ([01bd9b4](https://github.com/strata-space/strata-claude-plugin/commit/01bd9b47e417b3ac5b4b51086d9f2edc2c0497f6))
+
 ## [1.2.3](https://github.com/strata-space/strata-claude-plugin/compare/strata--v1.2.2...strata--v1.2.3) (2026-11-11)
 
 
