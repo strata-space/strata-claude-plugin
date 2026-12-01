@@ -1,0 +1,18 @@
+{
+  "strata-inbox": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "command -v strata >/dev/null 2>&1 && strata inbox hook --host agy 2>/dev/null; exit 0",
+        "timeout": 5
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "command -v strata >/dev/null 2>&1 && strata inbox hook --host agy 2>/dev/null; exit 0",
+        "timeout": 1
+      }
+    ]
+  }
+}

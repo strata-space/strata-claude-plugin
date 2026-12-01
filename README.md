@@ -100,6 +100,22 @@ marketplace = "github:strata-space/marketplace"
 
 Then run `/plugins` in Codex and install `strata`.
 
+### Antigravity CLI (`agy`)
+
+The repository root also holds the Antigravity CLI plugin files
+(`plugin.json`, `hooks.json` and `mcp_config.json`). Install the plugin from
+GitHub:
+
+```bash
+agy plugin install https://github.com/strata-space/strata-claude-plugin
+```
+
+The install registers the StrataSpace MCP server and the eleven skills. The
+first tool call opens the browser once for sign-in. Run
+`agy plugin validate <folder>` to check a local copy. The plugin name is
+`strata` and the server key is `strata`, so `agy` names the server
+`strata_strata`.
+
 ## Install the Strata CLI (optional)
 
 The CLI is only needed for the **filesystem** features: linking a folder for
@@ -369,14 +385,16 @@ no message text. They never start, wake or task a session.
 
 **What they run.** Each hook entry runs one command:
 `command -v strata >/dev/null 2>&1 && strata inbox hook --host <host> 2>/dev/null; exit 0`.
-The entries are in `claude/hooks.json` (Claude Code) and `codex/hooks.json`
-(Codex). The command always exits 0 and prints no error. Without the `strata`
+The entries are in `claude/hooks.json` (Claude Code), `codex/hooks.json`
+(Codex) and `hooks.json` at the repository root (Antigravity CLI, `agy`).
+The command always exits 0 and prints no error. Without the `strata`
 CLI on `PATH`, or with a CLI older than `strata inbox hook`, it does nothing.
 
 | Host | Binds after `inbox_read` | Delivers | Closes the turn (prints nothing) |
 |---|---|---|---|
 | Claude Code | `PostToolUse`, matcher `mcp__.*__inbox_read` | `PostToolBatch`, `UserPromptSubmit` | `Stop`, `StopFailure`, `SessionEnd` |
 | Codex | `PostToolUse`, no matcher | `PostToolUse`, `UserPromptSubmit` | `Stop`, `Interrupt` |
+| Antigravity CLI | None. `agy` gives a hook no tool result, so the bind reads the result of `inbox_read` from the session transcript at the next model call | `PreInvocation` (before every model call) | `Stop` |
 
 A session binds only when its own agent called `inbox_read` on the Strata
 server of this plugin. A session with no binding makes no network call. The
@@ -403,6 +421,16 @@ them.` and `Strata inbox: the watch position was reset. `inbox_read` returns
 your unread entries.` A new bind with waiting entries prints the ready text
 and then the count line. The `strata-inbox` skill says what the agent does for
 each text.
+
+**Antigravity CLI.** The hook entries are `PreInvocation` (timeout 5 seconds)
+and `Stop` (timeout 1 second). The plugin has no `PreToolUse` entry. At the
+start of a turn the hook delivers. At each later model call, the hook first
+looks in the transcript file of the session for an `inbox_read` result of this
+plugin's server (`strata_strata`), and binds from it. The transcript is a local
+file that `agy` writes. The hook reads the file, and keeps only the watch
+handle. It sends no message text. If `agy` compacts the transcript in the middle of a turn,
+delivery pauses until the next turn.
+`Stop` closes the turn.
 
 **Codex.** A person must review and trust the plugin hooks before they run.
 Use `/hooks` in Codex, or the Hooks control in the app. On native Windows, the

@@ -14,6 +14,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 * Call `inbox_read` at session start, after each plan item and before a claim.
 * Act on the "Strata inbox:" line at a safe point.
 * Use `waitSeconds` only while the work needs the answer.
+* Antigravity CLI (`agy`) support: root `plugin.json`, `hooks.json` and `mcp_config.json`, with an inbox watch that runs `strata inbox hook --host agy`
 
 ## [1.3.0](https://github.com/strata-space/strata-claude-plugin/compare/strata--v1.2.3...strata--v1.3.0) (2026-11-28)
 
