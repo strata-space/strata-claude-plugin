@@ -10,6 +10,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 * inbox watch hooks for Claude Code and Codex that run `strata inbox hook`, and the `strata-inbox` skill
+* inbox rules in `strata-plan-work`, `strata-plan-lead` and `strata-inbox`: call `inbox_read` at session start, after each plan item and before a claim, act on the "Strata inbox:" line at a safe point, and use `waitSeconds` only while the work needs the answer
 
 ## [1.3.0](https://github.com/strata-space/strata-claude-plugin/compare/strata--v1.2.3...strata--v1.3.0) (2026-11-28)
 
