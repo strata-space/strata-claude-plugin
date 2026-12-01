@@ -10,6 +10,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 * inbox watch hooks for Claude Code and Codex that run `strata inbox hook`, and the `strata-inbox` skill
+* Antigravity CLI (`agy`) support: root `plugin.json`, `hooks.json` and `mcp_config.json`, with an inbox watch that runs `strata inbox hook --host agy`
 
 ## [1.3.0](https://github.com/strata-space/strata-claude-plugin/compare/strata--v1.2.3...strata--v1.3.0) (2026-11-28)
 
