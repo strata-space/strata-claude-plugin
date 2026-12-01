@@ -40,6 +40,10 @@ wait prints the `ready` line, and then the count line.
 - `Strata inbox watch: not active (this sign-in may not watch this agent).`
   The signed-in person is not the sponsor of this agent. Tell the user.
   Use `inbox_read` only.
+- `Strata inbox watch: not active (the sign-in expired: start the Strata agent, or run a `strata` command to renew it).`
+  The stored sign-in expired. The hook never renews it. Tell the user to start
+  the Strata agent. A later `strata` command that calls the API also renews it.
+  Do not run either for them. Use `inbox_read` only until then.
 - `Strata inbox watch: not active (the server does not offer inbox events).`
   The server has no inbox events. Use `inbox_read` only.
 

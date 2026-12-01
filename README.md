@@ -394,6 +394,7 @@ these texts:
 - `Strata inbox watch: not active (sign in with `strata login`).`
 - `Strata inbox watch: not active (the `strata login` sign-in is for another API).`
 - `Strata inbox watch: not active (this sign-in may not watch this agent).`
+- `Strata inbox watch: not active (the sign-in expired: start the Strata agent, or run a `strata` command to renew it).` The hook never renews the sign-in. Start the Strata agent, or run a `strata` command that calls the API.
 - `Strata inbox watch: not active (the server does not offer inbox events).`
 
 The other texts are `Strata inbox watch: ready for this session.`, the count
