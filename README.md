@@ -426,8 +426,8 @@ and `Stop` (timeout 1 second). The plugin has no `PreToolUse` entry. At the
 start of a turn the hook delivers. At each later model call, the hook first
 looks in the transcript file of the session for an `inbox_read` result of this
 plugin's server (`strata_strata`), and binds from it. The transcript is a local
-file that `agy` writes. The hook reads only the watch handle from it, no
-message text. If `agy` compacts the transcript in the middle of a turn,
+file that `agy` writes. The hook reads the file, and keeps only the watch
+handle. It sends no message text. If `agy` compacts the transcript in the middle of a turn,
 delivery pauses until the next turn.
 `Stop` closes the turn.
 
