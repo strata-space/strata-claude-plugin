@@ -48,6 +48,7 @@ wait prints the `ready` line, and then the count line.
 - Call `inbox_read` when your session starts, and again each time you finish a
   step or a plan item. Call it before you claim an item.
 - Use `waitSeconds` on `inbox_read` only while your work needs the answer.
+- A line that starts with "Strata inbox:" can reach you as the last block of a Strata tool result, or as context from the Strata plugin. When you see it, finish the step you are in, then call `inbox_read`. Do not stop a write in the middle.
 - Say that you see messages during work only after you saw the `ready` line in
   this session. Without it, you see inbox entries only when you call
   `inbox_read`. Do not claim more.

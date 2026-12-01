@@ -37,7 +37,7 @@ Messages for you wait in your Strata inbox. Strata does not push them into your 
 - Handle each entry, then call `inbox_ack` with the last sequence you handled.
 - Use `waitSeconds` on `inbox_read` only while your work needs the answer. For a free-form reply that your work needs, call `inbox_read` with `waitSeconds`. When your work needs no answer, do not wait.
 - Say that you see messages during work only after you saw the line "Strata inbox watch: ready for this session." in this session. Without it, you see inbox entries only when you call `inbox_read`.
-- A worker has its own session and its own inbox. Tell each worker to follow the same rules.
+- The inbox belongs to the agent identity, not to the session. A worker on your identity shares your inbox, so a worker that acks can hide an entry from you. You read and ack the shared inbox. Tell such workers to call `inbox_read` but not `inbox_ack`. A worker with its own identity reads and acks its own inbox.
 
 ## The run
 
