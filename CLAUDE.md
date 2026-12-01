@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-A dual-host plugin (`strata`) for Claude Code and Codex that ships ten skills, a bundled `.mcp.json` that registers the StrataSpace MCP server. There is no application code, no build step, and no package manager: the deliverables are the `SKILL.md` files. Tests live in `strata-space/strata-claude-plugin-tests`.
+A dual-host plugin (`strata`) for Claude Code and Codex that ships eleven skills, inbox watch hooks, and a bundled `.mcp.json` that registers the StrataSpace MCP server. There is no application code, no build step, and no package manager: the deliverables are the `SKILL.md` files. Tests live in `strata-space/strata-claude-plugin-tests`.
 
 **Never add scripts or programs here.** The Claude plugin directory accepts only Markdown, text, JSON, YAML and images (PNG, JPEG, GIF, WebP, ICO) from an unverified organization, and refuses the whole version for one other file, a `#!` line, or a package-manager config. Images must carry no long embedded text (metadata, comments).
 
@@ -18,6 +18,8 @@ A dual-host plugin (`strata`) for Claude Code and Codex that ships ten skills, a
 - `skills/strata-plan/SKILL.md`: make a plan, ad hoc or from a StrataSpace document, and write its items as proposals. Never accepts. Needs the `plans` tool group. MCP only.
 - `skills/strata-plan-work/SKILL.md`: claim one plan item, do it, attach the pull request, submit, complete after merge, take the next. MCP only.
 - `skills/strata-plan-lead/SKILL.md`: run a plan with worker agents. The plan is the board: no local state files. Never accepts, deploys or releases. MCP only.
+- `skills/strata-inbox/SKILL.md`: explain the inbox watch lines that the hooks add, and what the agent may claim. MCP only.
+- `claude/hooks.json` + `codex/hooks.json`: the inbox watch hooks, one per host, wired from each manifest's `hooks` field. Every entry is an inline command (`command -v strata ... && strata inbox hook --host <host> 2>/dev/null; exit 0`) that always exits 0 and prints no error. Never add a hook script: the directory refuses it. Timeout 1 on passive entries, 5 on the others.
 - `.mcp.json`: registers the StrataSpace MCP server on install. It sends no headers; the server serves the `core` and `comments` tool groups by default.
   The `plans` group is also on by default while Plans is on for the account. A customer who names groups with the `X-Strata-Tool-Groups` header or the `groups` URL parameter must list `plans`.
 - `.claude-plugin/plugin.json` + `.codex-plugin/plugin.json`: the two host manifests. Versions stay in lockstep (release-please bumps both via extra-files; smoke.yml asserts equality). The marketplace that lists this plugin lives in its own repo, `strata-space/marketplace`.

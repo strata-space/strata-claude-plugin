@@ -1,0 +1,48 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v strata >/dev/null 2>&1 && strata inbox hook --host codex 2>/dev/null; exit 0",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v strata >/dev/null 2>&1 && strata inbox hook --host codex 2>/dev/null; exit 0",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v strata >/dev/null 2>&1 && strata inbox hook --host codex 2>/dev/null; exit 0",
+            "timeout": 1
+          }
+        ]
+      }
+    ],
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v strata >/dev/null 2>&1 && strata inbox hook --host codex 2>/dev/null; exit 0",
+            "timeout": 1
+          }
+        ]
+      }
+    ]
+  }
+}
