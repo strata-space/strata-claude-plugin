@@ -1,0 +1,71 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "mcp__.*__inbox_read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v strata >/dev/null 2>&1 && strata inbox hook --host claude-code 2>/dev/null; exit 0",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolBatch": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v strata >/dev/null 2>&1 && strata inbox hook --host claude-code 2>/dev/null; exit 0",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v strata >/dev/null 2>&1 && strata inbox hook --host claude-code 2>/dev/null; exit 0",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v strata >/dev/null 2>&1 && strata inbox hook --host claude-code 2>/dev/null; exit 0",
+            "timeout": 1
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v strata >/dev/null 2>&1 && strata inbox hook --host claude-code 2>/dev/null; exit 0",
+            "timeout": 1
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v strata >/dev/null 2>&1 && strata inbox hook --host claude-code 2>/dev/null; exit 0",
+            "timeout": 1
+          }
+        ]
+      }
+    ]
+  }
+}
