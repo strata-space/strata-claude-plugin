@@ -364,7 +364,7 @@ click, because it reuses your browser session rather than your CLI token.
 ## Inbox watch hooks
 
 The plugin has hooks that tell a running agent session when its Strata inbox
-has entries that the agent did not read. They add one line with a count and
+has entries that the agent did not read. They add text with a count and
 no message text. They never start, wake or task a session.
 
 **What they run.** Each hook entry runs one command:
@@ -382,11 +382,30 @@ A session binds only when its own agent called `inbox_read` on the Strata
 server of this plugin. A session with no binding makes no network call. The
 hook never reads or sends a Strata document.
 
-**What they send.** A bound session sends one `events/poll` request to your
-Strata API. The request holds the agent id and a cursor (a sequence number).
-It uses your `strata login` sign-in. The hooks send no message text, and they
-never use a URL from a tool result. If you are not signed in, the hook prints
-`Strata inbox watch: not active (sign in with strata login).`
+**What they send.** A bound session sends `server/discover` on the first bind,
+and then `events/poll`, to the Strata API of your `strata login` sign-in. If
+the API answers 401 and a new token was saved, the hook sends the poll once
+more. The requests hold the agent id and a cursor (a sequence number). They
+use your `strata login` sign-in. The hook uses `STRATA_API_URL` as the target
+only when you set it, and then the stored sign-in must be for that API. The
+hooks send no message text. If a state stops the watch, the hook prints one of
+these texts:
+
+- `Strata inbox watch: not active (sign in with `strata login`).`
+- `Strata inbox watch: not active (the `strata login` sign-in is for another API).`
+- `Strata inbox watch: not active (this sign-in may not watch this agent).`
+- `Strata inbox watch: not active (the server does not offer inbox events).`
+
+The other texts are `Strata inbox watch: ready for this session.`, the count
+line `Strata inbox: N entries are not yet delivered to you. `inbox_read` returns
+them.` and `Strata inbox: the watch position was reset. `inbox_read` returns
+your unread entries.` A new bind with waiting entries prints the ready text
+and then the count line. The `strata-inbox` skill says what the agent does for
+each text.
+
+**Codex.** A person must review and trust the plugin hooks before they run.
+Use `/hooks` in Codex, or the Hooks control in the app. On native Windows, the
+Codex hooks need a POSIX shell (WSL or Git Bash). Claude Code uses Git Bash.
 
 **A connector that you added by hand.** Set `STRATA_INBOX_SERVERS` to the
 server names, comma separated, in the environment of the host. See the
@@ -435,6 +454,10 @@ A few things you can check yourself:
 - **Edits are not syncing.** Run `strata status --json` and look at
   `syncSessions` (is it `live`, `degraded`, or `paused`?) and `pendingJournal`
   (is the backlog draining?). `strata-doctor` interprets these for you.
+- **No "ready" line appears after `inbox_read` on Codex.** The Codex tool name of
+  the plugin server was not checked live. Set `STRATA_INBOX_SERVERS=strata` in
+  the environment of Codex (or the server name that Codex shows), and call
+  `inbox_read` again. See the `strata-inbox` skill.
 
 ## Development
 
