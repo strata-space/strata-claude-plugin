@@ -9,13 +9,18 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-* inbox watch hooks for Claude Code and Codex that run `strata inbox hook`, and the `strata-inbox` skill
-* inbox rules in `strata-plan-work`, `strata-plan-lead` and `strata-inbox`
-* Call `inbox_read` at session start, after each plan item and before a claim.
-* Act on the "Strata inbox:" line at a safe point.
-* Use `waitSeconds` only while the work needs the answer.
-* Antigravity CLI (`agy`) support: root `plugin.json`, `hooks.json` and `mcp_config.json`, with an inbox watch that runs `strata inbox hook --host agy`
-* Cursor inbox watch hooks in `cursor/hooks.json` that run `strata inbox hook --host cursor` (from the Cursor hook reference, not proven live)
+* Cursor inbox watch hooks in `cursor/hooks.json` that run `strata inbox hook --host cursor`. They follow the Cursor hook reference and are not proven live yet. They need strata CLI 4.1.0 or later.
+
+## [1.4.0](https://github.com/strata-space/strata-claude-plugin/compare/strata--v1.3.0...strata--v1.4.0) (2026-12-02)
+
+
+### Added
+
+* inbox watch hooks for Claude Code and Codex that run `strata inbox hook`, and the `strata-inbox` skill ([#79](https://github.com/strata-space/strata-claude-plugin/issues/79)) ([993b8a6](https://github.com/strata-space/strata-claude-plugin/commit/993b8a6))
+* inbox watch hooks for the Antigravity CLI (`agy`): root `plugin.json`, `hooks.json` and `mcp_config.json` ([#80](https://github.com/strata-space/strata-claude-plugin/issues/80)) ([584029f](https://github.com/strata-space/strata-claude-plugin/commit/584029f))
+* inbox rules in `strata-plan-work`, `strata-plan-lead` and `strata-inbox`: call `inbox_read` at session start, after each plan item and before a claim, act on the "Strata inbox:" line at a safe point, and use `waitSeconds` only while the work needs the answer ([#81](https://github.com/strata-space/strata-claude-plugin/issues/81)) ([1378cf6](https://github.com/strata-space/strata-claude-plugin/commit/1378cf6))
+
+The inbox watch needs strata CLI 4.1.0 or later. With an older CLI, the hooks do nothing.
 
 ## [1.3.0](https://github.com/strata-space/strata-claude-plugin/compare/strata--v1.2.3...strata--v1.3.0) (2026-11-28)
 
