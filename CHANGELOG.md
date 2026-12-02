@@ -6,6 +6,11 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+
+### Added
+
+* Cursor inbox watch hooks in `cursor/hooks.json` that run `strata inbox hook --host cursor`. They follow the Cursor hook reference and are not proven live yet. They need strata CLI 4.1.0 or later.
+
 ## [1.4.0](https://github.com/strata-space/strata-claude-plugin/compare/strata--v1.3.0...strata--v1.4.0) (2026-12-02)
 
 

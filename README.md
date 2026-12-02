@@ -386,7 +386,8 @@ no message text. They never start, wake or task a session.
 **What they run.** Each hook entry runs one command:
 `command -v strata >/dev/null 2>&1 && strata inbox hook --host <host> 2>/dev/null; exit 0`.
 The entries are in `claude/hooks.json` (Claude Code), `codex/hooks.json`
-(Codex) and `hooks.json` at the repository root (Antigravity CLI, `agy`).
+(Codex), `hooks.json` at the repository root (Antigravity CLI, `agy`) and
+`cursor/hooks.json` (Cursor).
 The command always exits 0 and prints no error. Without the `strata`
 CLI on `PATH`, or with a CLI older than `strata inbox hook`, it does nothing.
 
@@ -395,6 +396,7 @@ CLI on `PATH`, or with a CLI older than `strata inbox hook`, it does nothing.
 | Claude Code | `PostToolUse`, matcher `mcp__.*__inbox_read` | `PostToolBatch`, `UserPromptSubmit` | `Stop`, `StopFailure`, `SessionEnd` |
 | Codex | `PostToolUse`, no matcher | `PostToolUse`, `UserPromptSubmit` | `Stop`, `Interrupt` |
 | Antigravity CLI | None. `agy` gives a hook no tool result, so the bind reads the result of `inbox_read` from the session transcript at the next model call | `PreInvocation` (before every model call) | `Stop` |
+| Cursor (not proven live) | `afterMCPExecution`, for tool `inbox_read` of server `strata` | `postToolUse` only. The start of a turn (`beforeSubmitPrompt`) opens the turn and adds no text | `stop` |
 
 A session binds only when its own agent called `inbox_read` on the Strata
 server of this plugin. A session with no binding makes no network call. The
@@ -431,6 +433,20 @@ file that `agy` writes. The hook reads the file, and keeps only the watch
 handle. It sends no message text. If `agy` compacts the transcript in the middle of a turn,
 delivery pauses until the next turn.
 `Stop` closes the turn.
+
+**Cursor (not proven live).** The hook entries are `afterMCPExecution`,
+`postToolUse` and `beforeSubmitPrompt` (timeout 5 seconds each) and `stop`
+(timeout 1 second). They come from the Cursor hook reference. They were not run
+in a live Cursor session. `.cursor-plugin/plugin.json` names the file in its
+`hooks` field. The watch text reaches the agent after a tool call, through
+`additional_context` of `postToolUse`. Cursor has no hook that adds text at the
+start of a turn, so a turn with no tool call gets no text. The hook reads
+`result_json` of `inbox_read` and keeps only the watch handle. The plugin has
+no `preToolUse` or `beforeMCPExecution` entry, and the hooks never print
+`followup_message`, so they never continue a turn. When `strata` prints
+nothing (not installed, or too old), each entry prints `{}`, and
+`beforeSubmitPrompt` prints `{"continue":true}`, so Cursor never reads an empty
+answer from a hook that can block a prompt.
 
 **Codex.** A person must review and trust the plugin hooks before they run.
 Use `/hooks` in Codex, or the Hooks control in the app. On native Windows, the

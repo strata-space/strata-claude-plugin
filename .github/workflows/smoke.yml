@@ -28,6 +28,7 @@ jobs:
           jq empty plugin.json
           jq empty hooks.json
           jq empty mcp_config.json
+          jq empty cursor/hooks.json
       - name: manifest versions stay in lockstep
         run: |
           claude_v=$(jq -r .version .claude-plugin/plugin.json)

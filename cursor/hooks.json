@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "hooks": {
+    "afterMCPExecution": [
+      {
+        "command": "out=$(command -v strata >/dev/null 2>&1 && strata inbox hook --host cursor 2>/dev/null); [ -n \"$out\" ] && printf '%s\\n' \"$out\" || echo '{}'; exit 0",
+        "timeout": 5
+      }
+    ],
+    "postToolUse": [
+      {
+        "command": "out=$(command -v strata >/dev/null 2>&1 && strata inbox hook --host cursor 2>/dev/null); [ -n \"$out\" ] && printf '%s\\n' \"$out\" || echo '{}'; exit 0",
+        "timeout": 5
+      }
+    ],
+    "beforeSubmitPrompt": [
+      {
+        "command": "out=$(command -v strata >/dev/null 2>&1 && strata inbox hook --host cursor 2>/dev/null); [ -n \"$out\" ] && printf '%s\\n' \"$out\" || echo '{\"continue\":true}'; exit 0",
+        "timeout": 5
+      }
+    ],
+    "stop": [
+      {
+        "command": "out=$(command -v strata >/dev/null 2>&1 && strata inbox hook --host cursor 2>/dev/null); [ -n \"$out\" ] && printf '%s\\n' \"$out\" || echo '{}'; exit 0",
+        "timeout": 1
+      }
+    ]
+  }
+}
