@@ -443,7 +443,10 @@ in a live Cursor session. `.cursor-plugin/plugin.json` names the file in its
 start of a turn, so a turn with no tool call gets no text. The hook reads
 `result_json` of `inbox_read` and keeps only the watch handle. The plugin has
 no `preToolUse` or `beforeMCPExecution` entry, and the hooks never print
-`followup_message`, so they never continue a turn.
+`followup_message`, so they never continue a turn. When `strata` prints
+nothing (not installed, or too old), each entry prints `{}`, and
+`beforeSubmitPrompt` prints `{"continue":true}`, so Cursor never reads an empty
+answer from a hook that can block a prompt.
 
 **Codex.** A person must review and trust the plugin hooks before they run.
 Use `/hooks` in Codex, or the Hooks control in the app. On native Windows, the
