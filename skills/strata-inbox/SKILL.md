@@ -14,7 +14,8 @@ description: >
 The plugin runs `strata inbox hook` at tool boundaries and at the start of a
 turn. In the Antigravity CLI (`agy`), the hook runs before each model call. The
 first model call of a turn is the start of the turn. Each later call follows a
-tool result, so it is a tool boundary. When the inbox of your agent has entries that `inbox_read` did not yet
+tool result, so it is a tool boundary. In Cursor (not proven live), the text
+reaches you only after a tool call. A turn with no tool call gets no text. When the inbox of your agent has entries that `inbox_read` did not yet
 give to you, the hook adds text to your context. The text has a count and
 no message text. Read the entries with `inbox_read`.
 
@@ -59,8 +60,8 @@ wait prints the `ready` line, and then the count line.
   this session. Without it, you see inbox entries only when you call
   `inbox_read`. Do not claim more.
 - The watch binds when your own `inbox_read` ran on the Strata server of this
-  plugin. In `agy`, the bind happens at the next model call after that
-  `inbox_read`, and the watch lines reach you with the next model call, not in
+  plugin. In Cursor, the bind happens when `inbox_read` ends. In `agy`, the
+  bind happens at the next model call after that `inbox_read`, and the watch lines reach you with the next model call, not in
   the result of the tool call. A session that never called `inbox_read` has no watch.
 - The watch never starts, wakes or tasks a session. An idle session gets
   nothing. The text gives a count only. The entries stay in the inbox.
@@ -75,7 +76,7 @@ The hooks bind only for the Strata server of this plugin. For a Strata
 connector that the user added by hand, for example a beta connector, the user
 sets `STRATA_INBOX_SERVERS` in the environment of the host to the server
 names, comma separated. For each name, the hook accepts the tool
-`mcp__<name>__inbox_read`. In `agy`, the hook accepts a `call_mcp_tool` call of
+`mcp__<name>__inbox_read`. In `agy` and Cursor, the hook accepts a call of
 `inbox_read` on the server with that name. Tell the user the server name as the host shows it.
 
 ## Turn it off

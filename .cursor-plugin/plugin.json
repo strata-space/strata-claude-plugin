@@ -18,5 +18,6 @@
     "markdown",
     "knowledge-base"
   ],
-  "logo": "assets/logo.png"
+  "logo": "assets/logo.png",
+  "hooks": "./cursor/hooks.json"
 }
