@@ -31,6 +31,17 @@ from a copy. Keep no local file as plan state.
   (the summary view shows only how many there are). The passages an item is cut
   from are its anchors in the claim result.
 
+## Inbox
+
+Messages for you wait in your Strata inbox. Strata does not push them into your context.
+
+- Call `inbox_read` when your session starts, and again each time you finish a step or a plan item.
+- Call `inbox_read` before you claim an item.
+- A line that starts with "Strata inbox:" can reach you as the last block of a Strata tool result, or as context from the Strata plugin. When you see it, finish the step you are in, then call `inbox_read`. Do not stop a write in the middle.
+- Handle each entry, then call `inbox_ack` with the last sequence you handled.
+- Use `waitSeconds` on `inbox_read` only while your work needs the answer. For a free-form reply that your work needs, call `inbox_read` with `waitSeconds`. When your work needs no answer, do not wait.
+- Say that you see messages during work only after you saw the line "Strata inbox watch: ready for this session." in this session. Without it, you see inbox entries only when you call `inbox_read`.
+
 ## The loop
 
 1. **Claim.** `claim_next` with `planId`, `agentProfile` (the `agent` the
