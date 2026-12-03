@@ -12,7 +12,7 @@ description: >
 # StrataSpace inbox watch
 
 The plugin runs `strata inbox hook` at tool boundaries and at the start of a
-turn. In the Antigravity CLI (`agy`), the hook runs before each model call. The
+turn. In the Antigravity CLI (`agy`, not proven live), the hook runs before each model call. The
 first model call of a turn is the start of the turn. Each later call follows a
 tool result, so it is a tool boundary. In Cursor (not proven live), the text
 reaches you only after a tool call. A turn with no tool call gets no text. When the inbox of your agent has entries that `inbox_read` did not yet

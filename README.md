@@ -383,20 +383,25 @@ The plugin has hooks that tell a running agent session when its Strata inbox
 has entries that the agent did not read. They add text with a count and
 no message text. They never start, wake or task a session.
 
+**Supported adapters (proven live).** Proven end-to-end on beta with `strata`
+4.1.0 on **Claude Code 2.1.334** and **Codex CLI 0.172.0**. The hook files for
+Antigravity CLI (`agy`) and Cursor are also shipped, marked *(not proven live)*
+below until proven in live sessions.
+
 **What they run.** Each hook entry runs one command:
 `command -v strata >/dev/null 2>&1 && strata inbox hook --host <host> 2>/dev/null; exit 0`.
 The entries are in `claude/hooks.json` (Claude Code), `codex/hooks.json`
-(Codex), `hooks.json` at the repository root (Antigravity CLI, `agy`) and
-`cursor/hooks.json` (Cursor).
+(Codex), `hooks.json` at the repository root (Antigravity CLI, `agy`, not proven live) and
+`cursor/hooks.json` (Cursor, not proven live).
 The command always exits 0 and prints no error. Without the `strata`
 CLI on `PATH`, or with a CLI older than `strata inbox hook`, it does nothing.
 
-| Host | Binds after `inbox_read` | Delivers | Closes the turn (prints nothing) |
-|---|---|---|---|
-| Claude Code | `PostToolUse`, matcher `mcp__.*__inbox_read` | `PostToolBatch`, `UserPromptSubmit` | `Stop`, `StopFailure`, `SessionEnd` |
-| Codex | `PostToolUse`, no matcher | `PostToolUse`, `UserPromptSubmit` | `Stop`, `Interrupt` |
-| Antigravity CLI | None. `agy` gives a hook no tool result, so the bind reads the result of `inbox_read` from the session transcript at the next model call | `PreInvocation` (before every model call) | `Stop` |
-| Cursor (not proven live) | `afterMCPExecution`, for tool `inbox_read` of server `strata` | `postToolUse` only. The start of a turn (`beforeSubmitPrompt`) opens the turn and adds no text | `stop` |
+| Host | Support status | Binds after `inbox_read` | Delivers | Closes the turn (prints nothing) |
+|---|---|---|---|---|
+| Claude Code | Supported (proven on Claude Code `2.1.334`, `strata` `4.1.0`) | `PostToolUse`, matcher `mcp__.*__inbox_read` | `PostToolBatch`, `UserPromptSubmit` | `Stop`, `StopFailure`, `SessionEnd` |
+| Codex | Supported (proven on Codex CLI `0.172.0`, `strata` `4.1.0`) | `PostToolUse`, no matcher | `PostToolUse`, `UserPromptSubmit` | `Stop`, `Interrupt` |
+| Antigravity CLI (not proven live) | Shipped, not proven live | None. `agy` gives a hook no tool result, so the bind reads the result of `inbox_read` from the session transcript at the next model call | `PreInvocation` (before every model call) | `Stop` |
+| Cursor (not proven live) | Shipped, not proven live | `afterMCPExecution`, for tool `inbox_read` of server `strata` | `postToolUse` only. The start of a turn (`beforeSubmitPrompt`) opens the turn and adds no text | `stop` |
 
 A session binds only when its own agent called `inbox_read` on the Strata
 server of this plugin. A session with no binding makes no network call. The
@@ -424,8 +429,8 @@ your unread entries.` A new bind with waiting entries prints the ready text
 and then the count line. The `strata-inbox` skill says what the agent does for
 each text.
 
-**Antigravity CLI.** The hook entries are `PreInvocation` (timeout 5 seconds)
-and `Stop` (timeout 1 second). The plugin has no `PreToolUse` entry. At the
+**Antigravity CLI (not proven live).** The hook entries are `PreInvocation` (timeout 5 seconds)
+and `Stop` (timeout 1 second). They have not been proven in a live `agy` session. The plugin has no `PreToolUse` entry. At the
 start of a turn the hook delivers. At each later model call, the hook first
 looks in the transcript file of the session for an `inbox_read` result of this
 plugin's server (`strata_strata`), and binds from it. The transcript is a local
