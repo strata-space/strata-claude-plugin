@@ -36,8 +36,8 @@ Do not edit the MCP config yourself.
 Ask only what the user left out. A full request that names what to make (the
 plan, its source or description, where it goes) is the yes: go on without
 asking again. If you need to ask, ask for these, as the user did not say them:
-the plan title (at most 200 characters), the folder for the plan (`folderId`;
-without it the plan goes in the user's personal folder), the repositories the
+the plan title (at most 200 characters), the folder for the plan (`folderId`,
+and without it the plan goes in the user's personal folder), the repositories the
 work lands in (at most 4, each with its connection and its repository) and
 the kinds of agent that do the items (at most 16, such
 as `backend`, at most 64 characters each). Do not set `supersedes`: an agent
@@ -50,7 +50,11 @@ Each later write that saves proposals needs its own yes, unless the user's
 request already covered it.
 
 To add to an existing plan, get its id from the user, read it with
-`plan_status`, and go to "Write the items".
+`plan_status`, and go to "Write the items". If `plan_status` shows that the
+plan waits for a person to accept proposals (a frontier entry that answers
+`waitingForAcceptance`, or `counts.pendingAdds` above 0 with no live item), the
+plan is not done: give the person the review link (`needsYouUrl`) and stop,
+unless the user asked you to add more items.
 
 ## Start: from a StrataSpace document
 
@@ -67,33 +71,38 @@ To add to an existing plan, get its id from the user, read it with
    now, and only text that every reader of the document can see. An excerpt
    with no `docId` cites the one source of the plan that is not purged. It
    answers `sourceUnavailable` when the plan has no such source, has two or
-   more, or the source cannot be read: then name the `docId` on each excerpt. A section name in the
-   body is not a citation.
+   more, or the source cannot be read: then name the `docId` on each excerpt.
+   When the `propose_plan_changes` description says that an excerpt may name a
+   document that is not a source of the plan, `docId` may name such a document
+   if it belongs to the plan's company and you can read it. The accept adds it
+   as a source. Without that text, cite only a source of the plan. A section
+   name in the body is not a citation.
 
 ## Start: ad hoc
 
 The user describes the work and names no document. Call `create_plan` with
-no `sourceDocId`. The plan has no source, so items carry no excerpt. Do not
-write a document only to have text to cite.
+no `sourceDocId`. The plan has no source, so items carry no excerpt, except a
+passage of a document that the `propose_plan_changes` description lets you cite
+(see above). Do not write a document only to have text to cite.
 
 ## Write the items
 
 Each item has a `kind`, and the kind says how it is done:
 
 - `code`: a change to code. It is done by a merged pull request.
-- `decision`: a decision to record. It completes with decision evidence.
 - `document`: a change to a document. It completes with a document revision.
 - `operations`: work outside code and documents. It completes with link
-  evidence.
+  evidence, or with a note when the work has no natural link.
 
 Steps:
 
 1. Draft milestones and every item. Each item has a body that says what to do
    and the traps, and acceptance criteria that a test or a command can check.
    For a non-code item, the criteria ask for the evidence its kind needs: an
-   `operations` item asks for a link, a `decision` item for the decision, a
-   `document` item for the document revision. Never ask for decision evidence
-   on an operations item.
+   `operations` item asks for a link, or a note when the work has no natural
+   link, and a `document` item asks for a
+   document revision. Do not encode open questions as plan items (see
+   "Questions").
 2. Count the items and the milestones. More than 25 items or more than 10
    milestone drafts: use the draft route below, not these steps.
 3. Call `propose_plan_changes` with `dryRun` true. A dry run saves nothing.
@@ -110,7 +119,8 @@ a StrataSpace document, and check it with `validate_plan_draft`.
    `valid` stays true with `rowConflicts`: a row whose proposal was saved
    before with other content is not saved again. Correct the saved proposal
    first: withdraw it if you made it, or ask a person to revise it. Then give
-   the draft row a new `proposalKey`.
+   the draft row a new `proposalKey`. When `revise_proposal` is in your tool
+   list, you can also revise your own saved proposal with it.
 2. Save with `import_plan_draft` and the `draftHash` of the check. Repeat the
    import with the same hash until `remaining` is 0.
 3. After every import read `conflicts` and `stoppedBy`. `remaining` can be 0
@@ -129,10 +139,18 @@ the draft: it is not a source of the plan.
   key with changed content is refused with `idempotencyKeyReused`, in a dry
   run too. Proposals are saved one by one: after a live call, give a new key
   to each saved proposal you change.
-- A pending add cannot be changed by a new proposal (`staleProposal`).
-  Withdraw it with `withdraw_proposal` (`planId`, `proposalId` and the
-  `proposalRev` you last read) and propose it again under a new key, with
-  each item that names it.
+- A pending add cannot be changed by a new proposal (`staleProposal`). To
+  change a pending proposal of your own, call `revise_proposal` when it is in
+  your tool list, with the `proposalRev` you last read and the new content. It
+  keeps the proposal id and key, and other proposals that name it stay valid.
+  When `revise_proposal` is not in your tool list, withdraw the proposal with
+  `withdraw_proposal` (`planId`, `proposalId` and the `proposalRev` you last
+  read) and propose it again under a new key, with each item that names it.
+- To add to the body or the acceptance criteria of an item in an edit, send
+  `appendBody` or `addAcceptanceCriteria` in its patch when the
+  `propose_plan_changes` description names them. They apply to the text as it
+  stands when the edit is accepted. `body` and `acceptanceCriteria` replace the
+  whole value.
 - Name an add of the same call by its `proposalKey`.
 - A dependency means "done first". When an item needs what another provides,
   name the capability in `provides` and `needs`.
@@ -156,14 +174,43 @@ criteria of at most 500 characters, 16 `touches` of at most 256 characters,
 8 excerpts, 32 dependencies, conflicts and needs together, 8 `provides` and
 8 `needs`.
 
+## Questions
+
+Never make a plan item to ask a question. Check the design and the plan
+before you ask: the answer may be there. Write each question so that it stands
+alone. Say what the thing is and why you need this person, give the options,
+and give your recommendation. Name each item, milestone and document by its
+title. Choose the route:
+
+- Chat: when you talk with one person now, ask in chat. Act on the answer at
+  once. When you work in a shared plan channel, post a one-line receipt in
+  `planChannel`. Do not ask the person to write the answer in the plan.
+- Channel decision: for several people, a later answer or a record, call
+  `channel_decide` in `planChannel` with a summary, the options, the people to
+  ask and, if needed, `expiresAt` and `defaultOutcome`. Call `decision_wait`
+  only when you are blocked now and stay live. When `channel_decide` is not in
+  your tool list, ask in chat.
+- Gate: for a yes or no before an item starts or ends, propose a gate on the
+  item (`gates`, with `stage` `beforeClaim` or `beforeComplete` and the
+  `approver`). The person sees Approve and Reject in Needs you.
+
 ## End
 
-Give the user the plan link: the web address where the user opens StrataSpace
-in a browser (for most users `https://app.strata.space`; not the address of
-the MCP server), then `/workspaces?next=%2Fplans%2F<planId>`. Say which
-address you used. Take the
-plan id from `plan.id` of the `create_plan` result, or from the id the user
-gave for an existing plan. The link opens the plan page in the user's
+In each report to a person, name each item, milestone and document by its
+title and give its link from the tool result (`url`, `itemUrl`, `reviewUrl` or
+`needsYouUrl`). The id is a second label only. Never build a link yourself,
+except the plan link below when the result has none.
+
+Give the user the plan link: the `url` of the `create_plan` result or of
+`plan_status`. When the result has no `url`, build it: the web address where
+the user opens StrataSpace in a browser (for most users
+`https://app.strata.space`, not the address of the MCP server), then
+`/workspaces?next=%2Fplans%2F<planId>`, and say which address you used. Take
+the plan id from `plan.id` of the `create_plan` result, or from the id the
+user gave for an existing plan. The link opens the plan page in the user's
 workspace. Never link the plan's document. Say that a person with manage
-access must accept the proposals before any item can be claimed. Do not
-accept them. To work the items, use `strata-plan-work` or `strata-plan-lead`.
+access must accept the proposals before any item can be claimed, and give the
+review link: `reviewUrl` of the live propose call, or `needsYouUrl` of
+`plan_status`. Then stop: a plan that waits for acceptance is not a finished
+plan. Do not accept the proposals. To work the items, use `strata-plan-work`
+or `strata-plan-lead`.
