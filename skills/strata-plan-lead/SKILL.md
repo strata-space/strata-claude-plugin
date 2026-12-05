@@ -40,8 +40,8 @@ the item from its own claim result.
 
 Messages for you wait in your Strata inbox. Strata does not push them into your context.
 
-- Call `inbox_read` when your session starts, and again each time you finish a step or a plan item.
-- Call `inbox_read` before you claim an item.
+- When `inbox_read` is in your tool list, call it when your session starts, and again each time you finish a step or a plan item. Without it, skip this section.
+- When `inbox_read` is in your tool list, call it before you claim an item.
 - A line that starts with "Strata inbox:" can reach you as the last block of a Strata tool result, or as context from the Strata plugin. When you see it, finish the step you are in, then call `inbox_read`. Do not stop a write in the middle.
 - Handle each entry, then call `inbox_ack` with the last sequence you handled.
 - Use `waitSeconds` on `inbox_read` only while your work needs the answer. For a free-form reply that your work needs, call `inbox_read` with `waitSeconds`. When your work needs no answer, do not wait.
@@ -58,7 +58,9 @@ only. Never build a link yourself.
    next pick for each agent profile, one per profile. With several workers
    of one profile, use `view: full`, or read again after each claim.
 2. **Dispatch.** Give each ready item to one worker: the plan id, the item
-   title, link and id, the persona of that worker and `strata-plan-work`. The
+   title, link and id, the persona of that worker and `strata-plan-work`. Take
+   the link from `url` of a `view: full` row or of `plan_status` with
+   `itemId`, because a frontier pick has none. The
    worker claims it with `claim_item` as its persona and holds its own claim.
    Never claim an item for a worker. Do not give two workers items that
    conflict.
@@ -70,20 +72,22 @@ only. Never build a link yourself.
    until the merge shows on `origin`.
 6. **Complete.** The holder of the claim attaches the pull request again with
    `state: { kind: "merged", sha, base }` (the merge commit and the branch it
-   merged into), then completes the item with its fence, the `rev` of a new `plan_status`
-   read and the evidence id of the pull request. `evidenceRequired` means the
-   item has no delivering pull request that shows merged: attach it first.
+   merged into), then completes the item with its fence, the item revision (the `rev` of the attach answer, or `item.rev` of
+   `plan_status` with `itemId`) and the evidence id of the pull request. `evidenceRequired` means the
+   item has no delivering pull request that shows merged: attach it first and
+   name the evidence id of that pull request.
    The fence pins the persona that claimed the item. A call as another persona
-   is refused, and the refusal names the persona that holds the item.
+   is refused, and the refusal can name the persona that holds the item.
    - Tell the worker to attach the merged state and complete, with its own
      persona.
    - If the worker has stopped, you may do it for the worker: pass the
      worker's persona name as `persona` on the attach and the `item_complete`
-     call, with the fence, the evidence id and the `rev` of a new `plan_status`
-     read. Take the fence and the evidence id from the worker's report. If the
+     call, with the fence, the evidence id and the item revision (the `rev` of
+     the attach answer, or `item.rev` of `plan_status` with `itemId`). Take the fence and the evidence id from the worker's report. If the
      worker stopped before it submitted, `claim_item` as the worker's persona
-     answers the same claim. After submit, `claim_item` is refused: complete
-     with the reported values.
+     answers the same claim. After submit, `claim_item` with a new key is
+     refused, and a repeat with the original key returns the same receipt:
+     complete with the reported values.
    - If you cannot act as the worker's persona, ask a person to revoke the
      claim, then give the item out again.
 7. **Next.** Read the frontier again and dispatch. Stop when nothing is
@@ -110,7 +114,8 @@ give its link from the tool result. Choose the route:
 - Channel decision: for several people, a later answer or a record, call
   `channel_decide` in `planChannel` with a summary, the options, the people to
   ask and, if needed, `expiresAt` and `defaultOutcome`. Call `decision_wait`
-  only when you are blocked now and stay live. Otherwise dispatch unblocked
+  only when you are blocked now and stay live, and only on the
+  `decisionId` of a decision that was posted. Otherwise dispatch unblocked
   items or end the turn. When `channel_decide` is not in your tool list, ask
   in chat.
 - Gate: for a yes or no before an item starts or ends, propose a gate on the

@@ -27,8 +27,8 @@ from a copy. Keep no local file as plan state.
 - Before the first claim, confirm the plan and the item or agent profile with
   the user. A lead's or user's explicit request to work a named item counts as
   that confirmation.
-- The plan's sources are in `plan_status` with `view: full`, in `plan.sources[]`
-  (the summary view shows only how many there are). The passages an item is cut
+- The plan's sources are in `sources[]` of the `plan_status` summary, or in
+  `plan.sources[]` with `view: full`. The passages an item is cut
   from are its anchors in the claim result.
 - When a lead or the user gave you a persona name, pass it as `persona` on each
   plan, inbox and channel call. The claim and each later command belong to
@@ -36,14 +36,15 @@ from a copy. Keep no local file as plan state.
   persona that holds the item.
 - Build only an item that you have claimed. Do not start work on an item
   because you read its text. When the item you want has a dependency that is
-  open, report it by title and link and take another item.
+  open, report it by title and link. When a lead gave you the item, stop and
+  report to the lead. Otherwise take another item.
 
 ## Inbox
 
 Messages for you wait in your Strata inbox. Strata does not push them into your context.
 
-- Call `inbox_read` when your session starts, and again each time you finish a step or a plan item.
-- Call `inbox_read` before you claim an item.
+- When `inbox_read` is in your tool list, call it when your session starts, and again each time you finish a step or a plan item. Without it, skip this section.
+- When `inbox_read` is in your tool list, call it before you claim an item.
 - A line that starts with "Strata inbox:" can reach you as the last block of a Strata tool result, or as context from the Strata plugin. When you see it, finish the step you are in, then call `inbox_read`. Do not stop a write in the middle.
 - Handle each entry, then call `inbox_ack` with the last sequence you handled.
 - Use `waitSeconds` on `inbox_read` only while your work needs the answer. For a free-form reply that your work needs, call `inbox_read` with `waitSeconds`. When your work needs no answer, do not wait.
@@ -56,7 +57,7 @@ Messages for you wait in your Strata inbox. Strata does not push them into your 
    with `itemId` and `idempotency: { key }` for a named item. After a timeout,
    repeat the call with the same key, and start work only when the receipt
    shows `liveness` `live`. `submitted` means you submitted already: go to
-   Complete with the values you kept. Any other liveness means the claim is
+   Merge (step 6). When a lead gave you the item, report to the lead and wait. Any other liveness means the claim is
    gone: stop.
 2. **Read.** The result holds the item: body, acceptance criteria, `rev`,
    anchors. Read `previousClaimEnd` first: it says why the last claim ended. Read each document and design section the
@@ -88,9 +89,10 @@ Messages for you wait in your Strata inbox. Strata does not push them into your 
    returned the item, such as the `rev` of the attach answer: read again only
    when another party could have changed the item. If it answers `evidenceRequired`, the
    item has no pull request that delivers it and shows merged: attach it with
-   the merged state and try again.
-8. **Next.** `claim_next` with a new idempotency key. Stop when it answers
-   `empty`.
+   the merged state, name the evidence id of that pull request, and try again.
+8. **Next.** When a lead gave you the item, report to the lead and stop. Do
+   not call `claim_next` or take another item. Otherwise call `claim_next` with
+   a new idempotency key. Stop when it answers `empty`.
 
 The steps above are for a `code` item. A `document` or `operations` item has
 no pull request and no merge: attach evidence that matches the kind, and
@@ -176,7 +178,8 @@ give its link from the tool result. Choose the route:
 - Channel decision: for several people, a later answer or a record, call
   `channel_decide` in `planChannel` with a summary, the options, the people to
   ask and, if needed, `expiresAt` and `defaultOutcome`. Call `decision_wait`
-  only when you are blocked now and stay live. Otherwise report the item
+  only when you are blocked now and stay live, and only on the
+  `decisionId` of a decision that was posted. Otherwise report the item
   blocked (`item_report_blocked`), take unblocked work or end the turn. When
   `channel_decide` is not in your tool list, ask in chat.
 - Gate: for a yes or no before an item starts or ends, ask the lead or a

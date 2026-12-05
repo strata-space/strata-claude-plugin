@@ -92,14 +92,15 @@ Each item has a `kind`, and the kind says how it is done:
 - `code`: a change to code. It is done by a merged pull request.
 - `document`: a change to a document. It completes with a document revision.
 - `operations`: work outside code and documents. It completes with link
-  evidence.
+  evidence, or with a note when the work has no natural link.
 
 Steps:
 
 1. Draft milestones and every item. Each item has a body that says what to do
    and the traps, and acceptance criteria that a test or a command can check.
    For a non-code item, the criteria ask for the evidence its kind needs: an
-   `operations` item asks for a link and a `document` item asks for a
+   `operations` item asks for a link, or a note when the work has no natural
+   link, and a `document` item asks for a
    document revision. Do not encode open questions as plan items (see
    "Questions").
 2. Count the items and the milestones. More than 25 items or more than 10
