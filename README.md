@@ -295,8 +295,8 @@ merge, then takes the next.
 
 ### `strata-plan-lead`: run a plan with a team of agents (MCP, no CLI)
 
-Reads which items are ready, gives each to one worker agent that claims it,
-reviews, completes after the merge, and turns findings for later items into
+Reads which items are ready, gives each to one worker agent that claims it as
+its own persona, reviews, completes after the merge, and turns findings for later items into
 proposed edits. Uses the plan as the board, with no local state.
 
 > Run my plan with three workers.
@@ -371,7 +371,9 @@ The plan skills need the `plans` tool group. It is on by default while Plans is
 on for your account. If you name your groups with an `X-Strata-Tool-Groups`
 header or the `groups` parameter of the MCP URL, list `plans` too, for example
 `core,comments,plans`. The plan tools appear only when Plans is available on
-your account. On the first
+your account. `strata-plan-lead` also uses the persona tools (`list_personas`,
+`create_persona`), which are in the `channels` group: list `channels` too, or
+give the skill persona names that you made. On the first
 tool call the server opens a
 browser for OAuth. That login is separate from the CLI's keychain token, but if
 you are already signed in to strata.space in your browser it completes in one
