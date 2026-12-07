@@ -6,6 +6,13 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.6.0](https://github.com/strata-space/strata-claude-plugin/compare/strata--v1.5.0...strata--v1.6.0) (2026-12-06)
+
+
+### Added
+
+* plan skills (`strata-plan`, `strata-plan-work`, `strata-plan-lead`): when the sponsor chose Auto for agents on a plan, the lead accepts the proposals that it can name and each ready milestone with `accept_proposals` and `accept_milestone`, and tells the sponsor what it accepted. In Ask it gives the review link. ([#87](https://github.com/strata-space/strata-claude-plugin/issues/87)) ([10d2cb3](https://github.com/strata-space/strata-claude-plugin/commit/10d2cb3))
+
 ## [1.5.0](https://github.com/strata-space/strata-claude-plugin/compare/strata--v1.4.0...strata--v1.5.0) (2026-12-05)
 
 
