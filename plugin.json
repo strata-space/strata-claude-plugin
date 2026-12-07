@@ -1,7 +1,7 @@
 {
   "name": "strata",
   "displayName": "StrataSpace",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Work with your StrataSpace documents from the Antigravity CLI (agy): research with citations, publish, review, plans and presentations through the bundled MCP server, and an inbox watch that tells a running session when new inbox entries wait.",
   "license": "MIT",
   "author": {
