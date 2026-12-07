@@ -6,10 +6,13 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.5.0](https://github.com/strata-space/strata-claude-plugin/compare/strata--v1.4.0...strata--v1.5.0) (2026-12-05)
+
 
 ### Added
 
-* Cursor inbox watch hooks in `cursor/hooks.json` that run `strata inbox hook --host cursor`. They follow the Cursor hook reference and are not proven live yet. They need strata CLI 4.1.0 or later.
+* Cursor inbox watch hooks in `cursor/hooks.json` that run `strata inbox hook --host cursor`. They follow the Cursor hook reference and are not proven live yet. They need strata CLI 4.1.0 or later. ([#83](https://github.com/strata-space/strata-claude-plugin/issues/83)) ([8d12b31](https://github.com/strata-space/strata-claude-plugin/commit/8d12b31))
+* plan skills (`strata-plan`, `strata-plan-work`, `strata-plan-lead`): report each item with its title and a link, ask a person a question that stands on its own, and claim as a persona ([#85](https://github.com/strata-space/strata-claude-plugin/issues/85)) ([3237fcd](https://github.com/strata-space/strata-claude-plugin/commit/3237fcd))
 
 ## [1.4.0](https://github.com/strata-space/strata-claude-plugin/compare/strata--v1.3.0...strata--v1.4.0) (2026-12-02)
 
