@@ -281,7 +281,8 @@ skill — and never remediates by side effect.
 Makes a plan ad hoc from your description or from a StrataSpace document, and
 writes its milestones and items as proposals with testable acceptance
 criteria. Items made from a document cite the passage they come from. A person
-with manage access accepts the proposals.
+with manage access accepts the proposals. When that person chose Auto for
+agents on the plan, the lead agent can accept most of them for the person.
 
 > Turn the "Billing rewrite" design doc into a plan for the backend team.
 
@@ -297,7 +298,9 @@ merge, then takes the next.
 
 Reads which items are ready, gives each to one worker agent that claims it as
 its own persona, reviews, completes after the merge, and turns findings for later items into
-proposed edits. Uses the plan as the board, with no local state.
+proposed edits. When the person chose Auto for agents on the plan, it also
+accepts proposals and ready milestones for that person. Uses the plan as the
+board, with no local state.
 
 > Run my plan with three workers.
 
