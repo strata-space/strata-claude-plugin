@@ -208,9 +208,11 @@ the user opens StrataSpace in a browser (for most users
 `/workspaces?next=%2Fplans%2F<planId>`, and say which address you used. Take
 the plan id from `plan.id` of the `create_plan` result, or from the id the
 user gave for an existing plan. The link opens the plan page in the user's
-workspace. Never link the plan's document. Say that a person with manage
-access must accept the proposals before any item can be claimed, and give the
-review link: `reviewUrl` of the live propose call, or `needsYouUrl` of
-`plan_status`. Then stop: a plan that waits for acceptance is not a finished
-plan. Do not accept the proposals. To work the items, use `strata-plan-work`
-or `strata-plan-lead`.
+workspace. Never link the plan's document. Give the review link: `reviewUrl`
+of the live propose call, or `needsYouUrl` of `plan_status`. Then say one
+sentence, by `agentMode` in the summary of `plan_status`. When it is `auto`,
+the lead of the plan can accept the proposals that its sponsor may decide. A
+person with manage access decides the others. When it is not `auto`, a person
+with manage access decides them all. A plan that waits for acceptance is not
+a finished plan, so stop. To work the items, use `strata-plan-work` or
+`strata-plan-lead`.

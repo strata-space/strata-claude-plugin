@@ -24,8 +24,8 @@ the item from its own claim result.
 - If `plan_status` and `claim_item` are not in your tool list, tell the user
   they need Plans on their account, the `plans` tool group selected on the
   MCP connection, and read and write scope. Stop.
-- Get the plan id from the user. Confirm how many workers to run and which
-  agent profiles they take before the first claim.
+- Get the plan id from the user. Before the first write (a claim or an accept),
+  confirm how many workers to run and which agent profiles they take.
 - Give each worker its own persona. Read `list_personas`, then pick or make
   (`create_persona`, with a name only) one persona for each worker. Never run
   two workers on one persona, and never give a worker your own persona. Tell
@@ -59,8 +59,8 @@ only. Never build a link yourself.
    of one profile, use `view: full`, or read again after each claim.
 2. **Dispatch.** Give each ready item to one worker: the plan id, the item
    title, link and id, the persona of that worker and `strata-plan-work`. Take
-   the link from `url` of a `view: full` row or of `plan_status` with
-   `itemId`, because a frontier pick has none. The
+   the link from `url` of `plan_status` with `itemId`, because a frontier pick
+   and a row of `view: full` have none. The
    worker claims it with `claim_item` as its persona and holds its own claim.
    Never claim an item for a worker. Do not give two workers items that
    conflict.
@@ -91,8 +91,52 @@ only. Never build a link yourself.
    - If you cannot act as the worker's persona, ask a person to revoke the
      claim, then give the item out again.
 7. **Next.** Read the frontier again and dispatch. Stop when nothing is
-   ready and nothing is in flight. A plan that waits for a person to accept
-   proposals is not finished: see "Stop and ask a person".
+   ready and nothing is in flight. Before you stop, do "Accept for your
+   sponsor": a ready milestone that is not accepted, or a proposal that waits,
+   means the plan is not finished.
+
+## Accept for your sponsor
+
+`plan_status` with `planId` (the summary view) shows `agentMode`. It is the
+mode that your sponsor chose for their agents on this plan: `auto` or `ask`.
+
+- `auto`: accept the proposals that wait with `accept_proposals`, and each
+  milestone that is ready and not accepted (`milestones[].ready`, not
+  `accepted`) with `accept_milestone`.
+  - Proposals: take `proposalId` and `proposalRev` from the results of your own
+    `propose_plan_changes` calls, or `id` and `proposalRev` of a pending entry
+    in `proposals` of `plan_status` with `itemId`. Take `basePlanRev` from
+    `rev` of the summary. No tool lists the other pending proposals: give the
+    person the review link (`needsYouUrl`) for those.
+  - Milestones: take `milestoneId` and `milestoneRev` from `milestones[].id`
+    and `.rev` of the summary.
+  - Use a new idempotency key for each batch of `accept_proposals`. After a
+    lost answer, send the same batch again with the same key.
+  - `agentNeedsPerson` lists proposals that a person must decide, and nothing
+    is accepted: send the other proposals again. When all of them are blocked,
+    give the person the review link for them, and go on with the ready items
+    and milestones. `agentBatchTooLarge`: send fewer proposals in each call.
+    When one proposal alone is refused, give the person the review link for it.
+    `planRevised`, `proposalsChanged`, `milestoneRevised`,
+    `acceptanceInProgress`: read again, then send again once with the current
+    revisions. `milestoneNotReady`: wait for its items. `agentModeAsk`: the
+    mode is `ask` now, so do as in `ask`.
+  - Any other refusal: give the person the review link, and do not try again.
+- `ask`: do not accept. Give the person the review link (`needsYouUrl`) when
+  the summary has it, and go on with the work that does not wait for the
+  accept.
+
+When an accept is refused because of the mode, tell the user one time that the
+sponsor can choose Auto for agents on the plan page. Never ask for it at each
+start.
+
+The result of `accept_proposals` has no title and no link. The result of
+`accept_milestone` has `milestone.title` and no link. Keep the titles from
+before the accept, and link the plan with `url` of the summary or an item with
+`url` of `plan_status` with `itemId`. When `channel_post` is in your tool list
+and you know the id of the plan's channel (from the user, or from `planChannel`
+of a claim result that a worker gave you), post there what you accepted, by
+title. Otherwise tell the user in this conversation.
 
 ## Findings for later items
 
@@ -127,8 +171,12 @@ give its link from the tool result. Choose the route:
 - Nothing is ready or claimable and you hold no claim. When `plan_status`
   shows that the plan waits for a person to accept proposals (a frontier entry
   that answers `waitingForAcceptance`, or `counts.pendingAdds` above 0 with no
-  live item), the plan is not done: give the person the review link
-  (`needsYouUrl`) and stop. Proposals that wait for acceptance are not a
+  live item), the plan is not done. When `agentMode` is `auto`, accept the
+  proposals and milestones that you can name (see "Accept for your sponsor"),
+  and read the frontier again when an accept succeeded. Give the person the
+  review link (`needsYouUrl`) and stop when `agentMode` is not `auto`, or when
+  no accept succeeded and the proposals that wait are ones you cannot name or
+  that a person must decide. Proposals that wait for acceptance are not a
   reason to stop while an accepted item is ready.
 - `claim_next` or `plan_status` reports a waiting state you cannot clear:
   paused, gated, blocked by dependencies, no matching profile, or
@@ -140,7 +188,8 @@ give its link from the tool result. Choose the route:
 
 ## Never
 
-- Accept a proposal. A person with manage access does that.
+- Accept a proposal or a milestone when `agentMode` is not `auto`. A person
+  with manage access does that.
 - Deploy or release. A person does that.
 - Complete an item before its work has merged.
 

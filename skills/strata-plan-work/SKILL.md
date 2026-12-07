@@ -135,8 +135,9 @@ or `url`). The id is a second label only. Never build a link yourself.
   submitted is not listed and cannot be claimed. Complete it
   with the fence, `rev` and evidence id you kept.
 - `empty` with `planComplete` means done only if `counts.pendingAdds` of
-  `plan_status` is 0. Above 0, items wait for a person to accept them, so the
-  plan is not done: say so. The reason `waitingForAcceptance` says the same.
+  `plan_status` is 0. Above 0, items wait for acceptance (a person, or the
+  lead when the sponsor chose Auto), so the plan is not done: say so. The
+  reason `waitingForAcceptance` says the same.
   Give the person the review link (`needsYouUrl` of `plan_status`) and stop.
   `graphInvalid` means the plan needs a fix: ask a person. The
   other reasons are waiting states: report the reason.
